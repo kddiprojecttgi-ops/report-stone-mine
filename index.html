@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="my">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ကျောက်စာရင်း — Stone Mine Record</title>
+    <meta
+      name="description"
+      content="Responsive Stone Mine Record ledger with independent column filtering, dropdown management, PDF printing, and Supabase sync."
+    />
+    <meta property="og:title" content="ကျောက်စာရင်း" />
+    <meta
+      property="og:description"
+      content="Responsive Stone Mine Record ledger with independent column filtering, dropdown management, PDF printing, and Supabase sync."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/assets/icons/icon-512x512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/icon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/icons/icon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icons/icon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180x180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1e3a5f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="ကျောက်စာရင်း" />
+    <meta name="msapplication-TileImage" content="/assets/icons/icon-192x192.png" />
+    <meta name="msapplication-TileColor" content="#1e3a5f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ကျောက်စာရင်း" />
+  </head>
+  <body>
+    <!-- Top Header -->
+    <header class="top-bar no-print">
+      <div class="container top-bar-inner">
+        <span class="brand-wordmark" data-str="appTitle">ကျောက်မိုင်း မှတ်တမ်းစာရင်း</span>
+
+        <div class="top-actions">
+          <button type="button" id="reload-page-btn" class="btn btn-primary">
+            <svg
+              class="btn-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span data-str="reloadPageBtn">ပြန်လည်စတင်မည်</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="container main-content">
+      <p
+        id="connection-status"
+        class="connection-status is-connecting no-print"
+        role="status"
+        aria-live="polite"
+        data-str="connectionConnecting"
+      >
+        အင်တာနက်ချိတ်ဆက်နေသည် (ချိတ်မရလျှင် VPN သုံးပါ)
+      </p>
+
+      <!-- Supabase Setup Notice (hidden automatically when tables exist) -->
+      <section id="supabase-notice" class="notice-banner no-print" hidden>
+        <div class="notice-content">
+          <strong id="supabase-notice-title" data-str="supabaseNoticeTitle"></strong>
+          <p id="supabase-notice-desc" data-str="supabaseNoticeDesc"></p>
+        </div>
+        <div class="notice-actions">
+          <button type="button" id="copy-sql-btn" class="btn btn-secondary" data-str="copySqlBtn">
+            SQL Code ကူးယူမည်
+          </button>
+          <button type="button" id="retry-sync-btn" class="btn btn-primary" data-str="retrySyncBtn">
+            ပြန်လည်ချိတ်ဆက်မည်
+          </button>
+        </div>
+      </section>
+
+
+      <!-- Records Table Section -->
+      <section id="records-section" class="surface-section" aria-labelledby="records-heading">
+        <!-- Print-Only Report Header -->
+        <div class="print-header">
+          <h1 id="print-title" data-str="printReportTitle"></h1>
+          <div class="print-meta">
+            <span id="print-date-meta"></span>
+            <span aria-hidden="true">·</span>
+            <span id="print-count-meta"></span>
+            <span aria-hidden="true">·</span>
+            <span id="print-filter-meta"></span>
+          </div>
+        </div>
+
+        <div class="table-toolbar no-print">
+          <div class="toolbar-left">
+            <h2 id="records-heading" class="section-title" data-str="recordsTitle">မှတ်တမ်းများ စာရင်း</h2>
+            <p id="records-count-text" class="records-meta"></p>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" id="clear-filters-btn" class="btn btn-secondary" hidden data-str="clearFiltersBtn">
+              စစ်ထုတ်မှု ရှင်းမည်
+            </button>
+            <button type="button" id="table-print-btn" class="btn btn-secondary" data-str="printPdfBtn">
+              PDF ထုတ်မည် / Print
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table id="records-table" class="records-table">
+            <thead>
+              <tr class="header-row">
+                <th scope="col" class="col-no">
+                  <span class="th-title" data-str="fields.no">No</span>
+                </th>
+                <th scope="col" class="col-date">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.date">နေ့စွဲ</span>
+                    <input
+                      type="date"
+                      id="filter-date"
+                      class="filter-date-input mono-input no-print"
+                      data-filter="date"
+                      aria-label="Filter by date"
+                    />
+                    <div class="date-range-filters no-print">
+                      <label class="date-range-row">
+                        <span class="date-range-label" data-str="filterDateStart">မှ</span>
+                        <input
+                          type="date"
+                          id="filter-date-start"
+                          class="filter-date-input mono-input"
+                          data-filter="dateStart"
+                          aria-label="Start date"
+                        />
+                      </label>
+                      <label class="date-range-row">
+                        <span class="date-range-label" data-str="filterDateEnd">ထိ</span>
+                        <input
+                          type="date"
+                          id="filter-date-end"
+                          class="filter-date-input mono-input"
+                          data-filter="dateEnd"
+                          aria-label="End date"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.truckNumber">ကားနံပါတ်</span>
+                    <button
+                      type="button"
+                      id="filter-truck"
+                      class="filter-trigger no-print"
+                      data-filter-multi="truck_number"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by truck number"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.quarryName">ကျောက်ကွင်း</span>
+                    <button
+                      type="button"
+                      id="filter-quarry"
+                      class="filter-trigger no-print"
+                      data-filter-multi="quarry_name"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by quarry"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.stoneSize">ကျောက်ဆိုဒ်</span>
+                    <button
+                      type="button"
+                      id="filter-size"
+                      class="filter-trigger no-print"
+                      data-filter-multi="stone_size"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by stone size"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th scope="col" class="col-kyin">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.kyin">ကျင်း</span>
+                    <button
+                      type="button"
+                      id="filter-kyin"
+                      class="filter-trigger mono-input no-print"
+                      data-filter-multi="kyin"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by kyin"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.kilnNumber">ဖိုနံပါတ်</span>
+                    <button
+                      type="button"
+                      id="filter-kiln"
+                      class="filter-trigger no-print"
+                      data-filter-multi="kiln_number"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by kiln number"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+                <th scope="col" class="col-remark">
+                  <div class="th-filter-wrap">
+                    <span class="th-title" data-str="fields.remark">မှတ်ချက်</span>
+                    <button
+                      type="button"
+                      id="filter-remark"
+                      class="filter-trigger no-print"
+                      data-filter-multi="remark"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      aria-label="Filter by remark"
+                    >
+                      <span class="filter-trigger-text" data-str="filterAllOption">အားလုံး</span>
+                      <svg class="filter-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty / Loading States -->
+        <div id="table-state" class="table-state no-print" hidden>
+          <p id="table-state-title" class="state-title"></p>
+          <p id="table-state-desc" class="state-desc"></p>
+        </div>
+
+        <!-- Pagination Controls (50 rows per page) -->
+        <div id="pagination-container" class="pagination-container no-print" hidden>
+          <button type="button" id="prev-page-btn" class="btn btn-secondary btn-sm" data-str="prevPageBtn">
+            ရှေ့သို့
+          </button>
+          <span id="page-indicator" class="page-indicator"></span>
+          <button type="button" id="next-page-btn" class="btn btn-secondary btn-sm" data-str="nextPageBtn">
+            နောက်သို့
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Column Checkbox Filter Popover (No Search Box) -->
+    <div id="filter-dropdown-popover" class="filter-dropdown-popover no-print" role="dialog" aria-label="Filter options" hidden></div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
